@@ -1,0 +1,13 @@
+services:
+  sentinelai:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["sentinelai-data:/app/data"]
+    environment: {SENTINELAI_ENV: local}
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+volumes:
+  sentinelai-data:
