@@ -19,3 +19,16 @@ curl -X POST http://localhost:8000/v1/tools/authorize -H 'content-type: applicat
 ```
 
 Verify audit chain: `curl http://localhost:8000/v1/audit/verify`.
+
+## CI attack lab
+
+`.github/workflows/attack-lab.yml` runs the same scenarios automatically on pushes to
+`main`, pull requests, and manual workflow dispatches.
+
+The workflow installs the project and runs `python scripts/attack_lab.py`. The runner:
+
+- starts Uvicorn on `127.0.0.1:8000`
+- waits for `/health`
+- tests injection inspection, unknown-tool deny, and high-risk email approval
+- verifies the audit chain
+- always terminates and kills the Uvicorn process in a `finally` block
