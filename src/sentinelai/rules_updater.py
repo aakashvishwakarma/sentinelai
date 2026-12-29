@@ -37,8 +37,11 @@ def fetch_source_versions(fetcher=urlopen):
 
 
 def update_rules_bundle(path=None, fetcher=urlopen):
-    path = Path(path or os.getenv("SENTINELAI_RULES_BUNDLE_PATH") or
-                (Path.home() / ".sentinelai" / "rules_bundle.json"))
+    path = Path(
+        path
+        or os.getenv("SENTINELAI_RULES_BUNDLE_PATH")
+        or (Path.home() / ".sentinelai" / "rules_bundle.json")
+    )
     try:
         bundle = load_rules_bundle(str(path))
     except (OSError, json.JSONDecodeError, RulesBundleError):
