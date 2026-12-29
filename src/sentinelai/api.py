@@ -9,11 +9,18 @@ from .core import (
     ToolCall,
     authorize,
     inspect,
+    reload_rules,
 )
+from .rules_updater import start_background
 
 app = FastAPI(title="SentinelAI Security Gateway", version="1.0.0")
 audit = AuditLog()
 approvals = ApprovalStore()
+
+
+@app.on_event("startup")
+def start_rules_update():
+    start_background(on_update=reload_rules)
 
 
 @app.get("/health")

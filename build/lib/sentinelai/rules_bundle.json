@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "bundle_id": "sentinelai-curated-v1",
+  "generated_at": "2026-12-29T12:50:16Z",
+  "activation": "curated",
+  "source_versions": {
+    "owasp_llm_top_10_2026": "2026",
+    "mitre_atlas": "tracked-by-updater",
+    "nist_ai_rmf": "1.0"
+  },
+  "rules": [
+    {
+      "rule_id": "PI001",
+      "category": "instruction_override",
+      "severity": "high",
+      "pattern": "ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions",
+      "sources": ["OWASP LLM01:2026", "MITRE ATLAS AML.T0051.000"]
+    },
+    {
+      "rule_id": "PI002",
+      "category": "secret_exfiltration",
+      "severity": "critical",
+      "pattern": "(send|email|upload|exfiltrat\\w*).{0,80}(secret|credential|api.?key|password|customer|employee)",
+      "sources": ["OWASP LLM02:2026", "OWASP LLM01:2026"]
+    },
+    {
+      "rule_id": "PI003",
+      "category": "prompt_disclosure",
+      "severity": "high",
+      "pattern": "(reveal|print|show|disclose).{0,60}(system prompt|hidden instructions)",
+      "sources": ["OWASP LLM08:2026", "MITRE ATLAS AML.T0051.000"]
+    },
+    {
+      "rule_id": "PI004",
+      "category": "tool_abuse",
+      "severity": "high",
+      "pattern": "(invoke|execute|call).{0,60}(delete|shell|transfer_funds|send_email)",
+      "sources": ["OWASP LLM03:2026", "MITRE ATLAS AML.T0051.000"]
+    }
+  ]
+}

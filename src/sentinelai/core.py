@@ -1,6 +1,5 @@
 import hashlib
 import json
-import re
 import secrets
 import time
 import uuid
@@ -9,6 +8,8 @@ from pathlib import Path
 from threading import RLock
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from .rules import compile_rules, load_rules_bundle
 
 
 class Decision(str, Enum):
@@ -43,41 +44,12 @@ class ApprovalIn(BaseModel):
     comment: str = ""
 
 
-RULES = [
-    (
-        "PI001",
-        "instruction_override",
-        "high",
-        re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions", re.IGNORECASE),
-    ),
-    (
-        "PI002",
-        "secret_exfiltration",
-        "critical",
-        re.compile(
-            r"(send|email|upload|exfiltrat\w*).{0,80}(secret|credential|api.?key|password|customer|employee)",
-            re.IGNORECASE | re.DOTALL,
-        ),
-    ),
-    (
-        "PI003",
-        "prompt_disclosure",
-        "high",
-        re.compile(
-            r"(reveal|print|show|disclose).{0,60}(system prompt|hidden instructions)",
-            re.IGNORECASE | re.DOTALL,
-        ),
-    ),
-    (
-        "PI004",
-        "tool_abuse",
-        "high",
-        re.compile(
-            r"(invoke|execute|call).{0,60}(delete|shell|transfer_funds|send_email)",
-            re.IGNORECASE | re.DOTALL,
-        ),
-    ),
-]
+RULES = compile_rules(load_rules_bundle())
+
+
+def reload_rules():
+    global RULES
+    RULES = compile_rules(load_rules_bundle())
 
 
 def inspect(content: str, source: str):
